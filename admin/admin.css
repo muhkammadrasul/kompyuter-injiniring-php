@@ -1,0 +1,90 @@
+/* Admin panel uslublari */
+:root { --navy: #081a3a; --navy2: #0d2a5c; --blue: #1f7bff; --ink: #0b1b36; --mut: #5b6b85; --bg: #f3f6fb; --line: #dbe3f0 }
+*, *::before, *::after { box-sizing: border-box }
+body.adm { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; display: flex; min-height: 100vh }
+a { color: inherit }
+.side { width: 230px; flex: none; background: var(--navy); color: #dbe7ff; padding: 20px 14px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100vh }
+.brand { font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; padding: 6px 10px }
+.side nav { display: flex; flex-direction: column; gap: 4px }
+.side nav a { padding: 9px 12px; border-radius: 9px; text-decoration: none; font-size: 14.5px }
+.side nav a:hover { background: rgba(255, 255, 255, .08) }
+.side nav a.on { background: var(--blue); color: #fff; font-weight: 600 }
+.who { margin-top: auto; font-size: 13.5px; padding: 10px; border-top: 1px solid rgba(255, 255, 255, .15) }
+.who b, .who small { display: block }
+.who small { opacity: .7; margin-bottom: 8px }
+.lnk { background: none; border: 0; color: #9cc4ff; padding: 0; font: inherit; cursor: pointer; text-decoration: underline }
+.cont { flex: 1; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 60px }
+.cont h1 { margin: 0 0 20px; font-size: 26px }
+.muted { color: var(--mut); font-size: 14.5px }
+
+.btn { display: inline-block; font: inherit; font-size: 14.5px; font-weight: 600; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); text-decoration: none; cursor: pointer }
+.btn:hover { border-color: var(--blue); color: var(--blue) }
+.btn.p { background: var(--blue); border-color: var(--blue); color: #fff }
+.btn.p:hover { background: #1566d8; color: #fff }
+.btn.sm { padding: 5px 10px; font-size: 13px }
+.btn.danger { color: #c0261f; border-color: #f0b8b4 }
+.btn.danger:hover { background: #c0261f; color: #fff; border-color: #c0261f }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px }
+.aform { display: grid; gap: 16px; max-width: 820px }
+.aform label { display: block; font-weight: 600; font-size: 14.5px }
+.aform input:not([type=checkbox]), .aform textarea, .aform select, .bar2 input, .bar2 select {
+    display: block; width: 100%; margin-top: 6px; font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink)
+}
+.bar2 input, .bar2 select { display: inline-block; width: auto; margin: 0 }
+.aform input:focus, .aform textarea:focus, .aform select:focus, .loginbox input:focus { outline: 2px solid var(--blue); outline-offset: 1px }
+.frow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px }
+.frow3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px }
+.chk { font-weight: 500 !important; display: inline-flex !important; gap: 8px; align-items: center }
+.chk input { margin: 0 !important; width: auto !important }
+.ferr { color: #c0261f; font-size: 13px; font-weight: 500; margin-top: 4px }
+.thumb { height: 48px; border-radius: 6px; vertical-align: middle }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.inline { display: inline-flex; gap: 8px; align-items: center; margin: 0 }
+.bar2 { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px }
+
+.alert { padding: 12px 16px; border-radius: 10px; margin: 0 0 16px; font-weight: 500; font-size: 14.5px }
+.alert.ok { background: #e7f7ee; border: 1px solid #a8dfc0; color: #0c5a31 }
+.alert.err { background: #fdecea; border: 1px solid #f3b4af; color: #8f1d17 }
+
+.dt { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14px }
+.dt th, .dt td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle }
+.dt thead th { background: #eef3fb; color: var(--navy2); font-size: 12.5px; white-space: nowrap }
+.dt tr.unread td { font-weight: 600; background: #f5f9ff }
+.dt td.acts { white-space: nowrap }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #e6efff; color: #0d3f93 }
+.pill.ok, .pill.answered { background: #e7f7ee; color: #0c5a31 }
+.pill.off, .pill.read { background: #eceff4; color: #4b5870 }
+.pill.new { background: #fff3dd; color: #8a5200 }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; text-decoration: none; display: block }
+.stat:hover { border-color: var(--blue) }
+.stat b { display: block; font-size: 30px; color: var(--navy2); line-height: 1.1 }
+.stat span { color: var(--mut); font-size: 14px }
+
+.msg dl { display: grid; grid-template-columns: 160px 1fr; gap: 6px 16px; margin: 0 0 18px }
+.msg dt { color: var(--mut); font-size: 14px }
+.msg dd { margin: 0; font-weight: 500 }
+.msg .body { background: var(--bg); border-radius: 10px; padding: 14px 18px; margin-bottom: 18px }
+.msg .body p { margin: 0 0 10px }
+
+.pager { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 }
+.pager a, .pager .cur { padding: 7px 13px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font-weight: 600; font-size: 14px; text-decoration: none }
+.pager .cur { background: var(--navy2); border-color: var(--navy2); color: #fff }
+
+body.login { align-items: center; justify-content: center; background: linear-gradient(120deg, var(--navy), #1a5fc0) }
+.loginbox { background: #fff; width: min(400px, 92vw); padding: 32px; border-radius: 18px; display: grid; gap: 14px }
+.loginbox h1 { margin: 0; font-size: 24px }
+.loginbox label { font-weight: 600; font-size: 14.5px }
+.loginbox input { display: block; width: 100%; margin-top: 6px; font: inherit; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px }
+.loginbox p { margin: 0 }
+
+@media (max-width: 860px) {
+    body.adm { flex-direction: column }
+    .side { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center }
+    .side nav { flex-direction: row; flex-wrap: wrap }
+    .who { margin: 0 0 0 auto; border: 0 }
+    .dt { display: block; overflow-x: auto }
+    .msg dl { grid-template-columns: 1fr }
+}

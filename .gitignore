@@ -1,0 +1,7 @@
+config/config.local.php
+uploads/news/*
+uploads/resources/*
+!uploads/news/.gitkeep
+!uploads/resources/.gitkeep
+.env
+*.log

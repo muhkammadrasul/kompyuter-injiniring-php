@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+$pageTitle = 'Bosh sahifa';
+$active = 'index';
+require __DIR__ . '/inc/header.php';
+?>
+<section class="hero"><div class="photo" role="img" aria-label="Qo‘qon universiteti binosi"></div><div class="in"><div class="fi" style="--d:0"><div class="eyebrow">Kompyuter injiniringi yo‘nalishi</div></div>
+<div class="fi" style="--d:1"><h1>Zamonaviy texnologiyalar bilan <em>kelajakni quramiz</em></h1></div><div class="fi" style="--d:2"><p class="lead">Qo‘qon universiteti Andijon filialining Kompyuter injiniringi yo‘nalishi – zamonaviy bilim, amaliy ko‘nikmalar va muvaffaqiyatli kelajak sari!</p></div><div class="fi" style="--d:3"><div class="btns"><a class="btn p" href="yonalish.php">Yo‘nalish haqida →</a><a class="btn" href="oquv.php">O‘quv rejasini ko‘rish</a></div></div>
+</div><div class="quick"><a class="q fi" style="--d:5" href="yonalish.php"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></span><span><b>Yo‘nalish haqida</b><small>Tavsif, maqsad va vazifalar</small></span><span class="ar">→</span></a><a class="q fi" style="--d:6" href="oquv.php"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/><path d="M12 6v14"/></svg></span><span><b>O‘quv jarayoni</b><small>Fanlar va o‘quv rejasi</small></span><span class="ar">→</span></a><a class="q fi" style="--d:7" href="texnologiyalar.php"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><span><b>Texnologiyalar</b><small>Dasturlash va vositalar</small></span><span class="ar">→</span></a><a class="q fi" style="--d:8" href="kasb.php"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18"/></svg></span><span><b>Kasbiy imkoniyatlar</b><small>Ish sohalari va lavozimlar</small></span><span class="ar">→</span></a></div></section>
+<?php require __DIR__ . '/inc/footer.php'; ?>
