@@ -14,16 +14,23 @@ if (is_post()) {
     Csrf::guard();
     $do = (string)($_POST['do'] ?? '');
     $id = (int)($_POST['id'] ?? 0);
-    if ($do === 'delete' && $model->find($id)) {
-        $model->delete($id);
-        flash('ok', 'Murojaat o‘chirildi.');
+    if ($do === 'delete') {
+        if ($model->delete($id)) {
+            flash('ok', 'Murojaat o‘chirildi.');
+        } else {
+            flash('err', "Murojaat #$id topilmadi — u allaqachon o‘chirilgan bo‘lishi mumkin.");
+        }
         redirect('messages.php');
     }
-    if ($do === 'status' && $model->find($id)) {
+    if ($do === 'status') {
         $status = (string)($_POST['status'] ?? '');
-        if (isset(Inquiry::STATUSES[$status])) {
-            $model->setStatus($id, $status);
+        if (!isset(Inquiry::STATUSES[$status])) {
+            flash('err', 'Noto‘g‘ri holat tanlandi.');
+        } elseif ($model->setStatus($id, $status)) {
             flash('ok', 'Holat yangilandi.');
+        } else {
+            flash('err', "Murojaat #$id topilmadi — holat o‘zgartirilmadi.");
+            redirect('messages.php');
         }
         redirect('messages.php?action=view&id=' . $id);
     }

@@ -67,20 +67,26 @@ if (is_post()) {
                 'file_path' => $existing['file_path'] ?? null, 'file_name' => $existing['file_name'] ?? null,
                 'file_size' => $existing['file_size'] ?? null,
             ];
+            $oldPath = $data['file_path'];
             if ($newFile) {
-                Uploader::remove($data['file_path']);
                 [$data['file_path'], $data['file_name'], $data['file_size']] = [$newFile['path'], $newFile['name'], $newFile['size']];
             } elseif ($existing && !$keepFile) {
-                Uploader::remove($data['file_path']);
                 [$data['file_path'], $data['file_name'], $data['file_size']] = [null, null, null];
             }
-            if ($existing) {
-                $model->update($id, $data);
-                flash('ok', 'Resurs saqlandi.');
-            } else {
-                $model->create($data);
-                flash('ok', 'Resurs qo‘shildi.');
+            try {
+                if ($existing) {
+                    $model->update($id, $data);
+                } else {
+                    $model->create($data);
+                }
+            } catch (Throwable $e) {
+                Uploader::remove($newFile['path'] ?? null); // bazaga yozilmadi — yangi fayl qolmasin
+                throw $e;
             }
+            if ($data['file_path'] !== $oldPath) {
+                Uploader::remove($oldPath); // eski fayl faqat muvaffaqiyatli yozuvdan keyin o'chadi
+            }
+            flash('ok', $existing ? 'Resurs saqlandi.' : 'Resurs qo‘shildi.');
             redirect('resources.php');
         }
         // Xato bo'lsa: yangi yuklangan, lekin saqlanmagan faylni tozalash

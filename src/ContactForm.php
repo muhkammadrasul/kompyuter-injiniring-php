@@ -30,17 +30,16 @@ final class ContactForm
         }
 
         $limit = (int)Config::get('security.contact_per_hour', 5);
-        if ($this->inquiries->recentFromIp($ip) >= $limit) {
-            return ['ok' => false, 'errors' => [], 'message' => 'Juda ko‘p murojaat yuborildi. Iltimos, bir ozdan keyin urinib ko‘ring.', 'status' => 429];
-        }
-
-        $this->inquiries->create([
+        $id = $this->inquiries->createIfUnderLimit([
             'full_name' => $v->value('full_name'),
             'email'     => $v->value('email'),
             'phone'     => $v->value('phone'),
             'subject'   => $v->value('subject'),
             'message'   => $v->value('message'),
-        ], $ip);
+        ], $ip, $limit);
+        if ($id === null) {
+            return ['ok' => false, 'errors' => [], 'message' => 'Juda ko‘p murojaat yuborildi. Iltimos, bir ozdan keyin urinib ko‘ring.', 'status' => 429];
+        }
 
         return ['ok' => true, 'errors' => [], 'message' => 'Rahmat! Murojaatingiz qabul qilindi. Tez orada javob beramiz.', 'status' => 201];
     }

@@ -62,19 +62,24 @@ if (is_post()) {
                 'is_published' => isset($_POST['is_published']) ? 1 : 0, 'image' => $image,
             ];
             if ($newImage) {
-                Uploader::remove($image);
                 $data['image'] = $newImage['path'];
             } elseif (isset($_POST['remove_image'])) {
-                Uploader::remove($image);
                 $data['image'] = null;
             }
-            if ($existing) {
-                $model->update($id, $data);
-                flash('ok', 'Yangilik saqlandi.');
-            } else {
-                $model->create($data);
-                flash('ok', 'Yangilik qo‘shildi.');
+            try {
+                if ($existing) {
+                    $model->update($id, $data);
+                } else {
+                    $model->create($data);
+                }
+            } catch (Throwable $e) {
+                Uploader::remove($newImage['path'] ?? null); // bazaga yozilmadi — yangi fayl qolmasin
+                throw $e;
             }
+            if ($data['image'] !== $image) {
+                Uploader::remove($image); // eski fayl faqat muvaffaqiyatli yozuvdan keyin o'chadi
+            }
+            flash('ok', $existing ? 'Yangilik saqlandi.' : 'Yangilik qo‘shildi.');
             redirect('news.php');
         }
         $errors = $v->errors();

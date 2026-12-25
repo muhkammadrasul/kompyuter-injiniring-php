@@ -30,6 +30,23 @@ final class Inquiry extends Model
         )->fetchColumn();
     }
 
+    /**
+     * Limitni tekshirish va yozishni bitta qulf ostida bajaradi: bir IP'dan parallel
+     * so'rovlar navbat bilan ishlaydi. Limit to'lgan yoki qulf olinmagan bo'lsa null.
+     */
+    public function createIfUnderLimit(array $d, string $ip, int $limit): ?int
+    {
+        $lock = 'contact:' . md5($ip);
+        if ((int)$this->run('SELECT GET_LOCK(:k, 5)', [':k' => $lock])->fetchColumn() !== 1) {
+            return null;
+        }
+        try {
+            return $this->recentFromIp($ip) < $limit ? $this->create($d, $ip) : null;
+        } finally {
+            $this->run('SELECT RELEASE_LOCK(:k)', [':k' => $lock]);
+        }
+    }
+
     public function paginate(string $q = '', string $status = '', int $page = 1, int $per = 15): array
     {
         $where = [];
@@ -44,8 +61,8 @@ final class Inquiry extends Model
             $p[':st'] = $status;
         }
         $w = $where ? 'WHERE ' . implode(' AND ', $where) : '';
-        $page = max(1, $page);
         $total = (int)$this->run("SELECT COUNT(*) FROM inquiries $w", $p)->fetchColumn();
+        $page = min(max(1, $page), max(1, (int)ceil($total / $per)));
         $p[':lim'] = $per;
         $p[':off'] = ($page - 1) * $per;
         $items = $this->run(
@@ -61,17 +78,21 @@ final class Inquiry extends Model
         return $this->run('SELECT * FROM inquiries WHERE id = :id', [':id' => $id])->fetch() ?: null;
     }
 
-    public function setStatus(int $id, string $status): void
+    /** @return bool false — bunday murojaat yo'q */
+    public function setStatus(int $id, string $status): bool
     {
         if (!isset(self::STATUSES[$status])) {
             throw new \InvalidArgumentException('Noto‘g‘ri holat');
         }
-        $this->run('UPDATE inquiries SET status = :s WHERE id = :id', [':s' => $status, ':id' => $id]);
+        $st = $this->run('UPDATE inquiries SET status = :s WHERE id = :id', [':s' => $status, ':id' => $id]);
+        // MySQL qiymat o'zgarmasa ham 0 qaytaradi, shuning uchun yozuv borligini alohida tekshiramiz.
+        return $st->rowCount() > 0 || $this->find($id) !== null;
     }
 
-    public function delete(int $id): void
+    /** @return bool false — bunday murojaat yo'q */
+    public function delete(int $id): bool
     {
-        $this->run('DELETE FROM inquiries WHERE id = :id', [':id' => $id]);
+        return $this->run('DELETE FROM inquiries WHERE id = :id', [':id' => $id])->rowCount() > 0;
     }
 
     public function countByStatus(): array
