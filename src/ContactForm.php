@@ -30,13 +30,17 @@ final class ContactForm
         }
 
         $limit = (int)Config::get('security.contact_per_hour', 5);
-        $id = $this->inquiries->createIfUnderLimit([
-            'full_name' => $v->value('full_name'),
-            'email'     => $v->value('email'),
-            'phone'     => $v->value('phone'),
-            'subject'   => $v->value('subject'),
-            'message'   => $v->value('message'),
-        ], $ip, $limit);
+        try {
+            $id = $this->inquiries->createIfUnderLimit([
+                'full_name' => $v->value('full_name'),
+                'email'     => $v->value('email'),
+                'phone'     => $v->value('phone'),
+                'subject'   => $v->value('subject'),
+                'message'   => $v->value('message'),
+            ], $ip, $limit);
+        } catch (BusyException) {
+            return ['ok' => false, 'errors' => [], 'message' => 'Server hozir band. Bir necha soniyadan keyin qayta urinib ko‘ring.', 'status' => 503];
+        }
         if ($id === null) {
             return ['ok' => false, 'errors' => [], 'message' => 'Juda ko‘p murojaat yuborildi. Iltimos, bir ozdan keyin urinib ko‘ring.', 'status' => 429];
         }

@@ -20,7 +20,7 @@ if (str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) {
 
 $token = $input['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
 if (!Csrf::valid(is_string($token) ? $token : null)) {
-    json_response(['ok' => false, 'message' => 'Sessiya muddati tugagan. Sahifani yangilang.'], 419);
+    json_response(['ok' => false, 'message' => 'Sessiya muddati tugagan. Sahifani yangilang.'], 403);
 }
 
 $res = (new ContactForm())->submit($input, client_ip());

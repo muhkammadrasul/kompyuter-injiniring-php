@@ -32,13 +32,16 @@ final class Inquiry extends Model
 
     /**
      * Limitni tekshirish va yozishni bitta qulf ostida bajaradi: bir IP'dan parallel
-     * so'rovlar navbat bilan ishlaydi. Limit to'lgan yoki qulf olinmagan bo'lsa null.
+     * so'rovlar navbat bilan ishlaydi.
+     *
+     * @return int|null yangi yozuv ID si; limit to'lgan bo'lsa null
+     * @throws BusyException qulf olinmasa (server vaqtincha band)
      */
     public function createIfUnderLimit(array $d, string $ip, int $limit): ?int
     {
         $lock = 'contact:' . md5($ip);
         if ((int)$this->run('SELECT GET_LOCK(:k, 5)', [':k' => $lock])->fetchColumn() !== 1) {
-            return null;
+            throw new BusyException('Qulf olinmadi: ' . $lock);
         }
         try {
             return $this->recentFromIp($ip) < $limit ? $this->create($d, $ip) : null;
@@ -49,6 +52,7 @@ final class Inquiry extends Model
 
     public function paginate(string $q = '', string $status = '', int $page = 1, int $per = 15): array
     {
+        $per = min(max(1, $per), 100); // 0 yoki manfiy qiymat bo'linish va SQL xatosiga olib kelmasin
         $where = [];
         $p = [];
         if ($q !== '') {
