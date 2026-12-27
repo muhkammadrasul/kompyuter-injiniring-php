@@ -27,9 +27,10 @@ final class News extends Model
             $p[':cat'] = $cat;
         }
         $w = $where ? 'WHERE ' . implode(' AND ', $where) : '';
-        $page = max(1, $page);
+        $per = min(max(1, $per), 100);
 
         $total = (int)$this->run("SELECT COUNT(*) FROM news $w", $p)->fetchColumn();
+        $page = min(max(1, $page), max(1, (int)ceil($total / $per))); // oxirgidan katta sahifa bo‘sh qaytmasin
         $p[':lim'] = $per;
         $p[':off'] = ($page - 1) * $per;
         $items = $this->run(
