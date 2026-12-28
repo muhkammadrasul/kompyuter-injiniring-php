@@ -3,5 +3,6 @@ uploads/news/*
 uploads/resources/*
 !uploads/news/.gitkeep
 !uploads/resources/.gitkeep
+!uploads/resources/.htaccess
 .env
 *.log

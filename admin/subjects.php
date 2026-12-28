@@ -20,8 +20,11 @@ if (is_post()) {
     $do = (string)($_POST['do'] ?? '');
 
     if ($do === 'delete') {
-        $model->delete((int)($_POST['id'] ?? 0));
-        flash('ok', 'Fan o‘chirildi.');
+        if ($model->delete((int)($_POST['id'] ?? 0))) {
+            flash('ok', 'Fan o‘chirildi.');
+        } else {
+            flash('err', 'Fan topilmadi.');
+        }
         redirect('subjects.php');
     }
 

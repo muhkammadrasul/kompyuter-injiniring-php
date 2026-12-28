@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // AJAX: aloqa formasi. POST (form-data yoki JSON), CSRF tokeni talab qilinadi.
+define('API_REQUEST', true);
 require dirname(__DIR__) . '/inc/bootstrap.php';
 
 use App\ContactForm;

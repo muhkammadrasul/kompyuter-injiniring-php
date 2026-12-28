@@ -22,10 +22,11 @@ if (is_post()) {
 
     if ($do === 'delete') {
         $item = $model->find((int)($_POST['id'] ?? 0), false);
-        if ($item) {
-            $model->delete((int)$item['id']);
+        if ($item && $model->delete((int)$item['id'])) {
             Uploader::remove($item['image']);
             flash('ok', 'Yangilik o‘chirildi.');
+        } else {
+            flash('err', 'Yangilik topilmadi.');
         }
         redirect('news.php');
     }

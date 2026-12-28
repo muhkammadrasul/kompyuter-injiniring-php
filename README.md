@@ -28,7 +28,7 @@ Qo‘qon universiteti Andijon filiali **Kompyuter injiniringi** yo‘nalishi uch
 ├── inc/            bootstrap.php, header.php, footer.php, admin_header/footer.php
 ├── config/         config.php (+ config.local.example.php)
 ├── database/       schema.sql, seed.sql, create_admin.php
-├── uploads/        yuklangan rasm va fayllar (kod bajarilishi taqiqlangan)
+├── uploads/        yuklangan rasmlar (kod bajarilishi taqiqlangan)
 └── style.css, script.js
 ```
 
@@ -60,6 +60,9 @@ Sayt: <http://localhost:8000> · Admin panel: <http://localhost:8000/admin/login
 
 > Fayl yuklash uchun `php.ini` da `upload_max_filesize` va `post_max_size` kamida 20M bo‘lsin;
 > `uploads/` papkasi serverga yozish uchun ruxsatli bo‘lsin.
+>
+> Resurs fayllari veb-ildizdan tashqaridagi `kompyuter_storage/` papkasida saqlanadi (XAMPP da `C:\xampp\kompyuter_storage`)
+> va faqat `download.php` orqali beriladi. Boshqa joy kerak bo‘lsa, `STORAGE_DIR` muhit o‘zgaruvchisini bering.
 
 ## Rollar va ruxsatlar
 

@@ -1,21 +1,20 @@
 <?php
 declare(strict_types=1);
 
-// Resurs faylini yuklab berish: faqat bazadagi faol yozuv va faqat uploads/resources ichidagi fayl.
+// Resurs faylini yuklab berish: faqat bazadagi faol yozuv va fayl veb-ildizdan tashqaridagi papkadan o'qiladi.
 require __DIR__ . '/inc/bootstrap.php';
 
-use App\Config;
 use App\Resource;
+use App\Uploader;
 
 $id = (int)($_GET['id'] ?? 0);
 $model = new Resource();
 $r = $id > 0 ? $model->find($id, true) : null;
 
 $rel = $r['file_path'] ?? '';
-$ok = $r && preg_match('#^resources/[a-f0-9]{32}\.[a-z0-9]{2,4}$#', $rel);
-$full = $ok ? Config::get('upload.dir') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel) : '';
+$full = str_starts_with($rel, 'resources/') ? Uploader::path($rel) : null;
 
-if (!$ok || !is_file($full)) {
+if ($full === null || !is_file($full)) {
     http_response_code(404);
     exit('Fayl topilmadi.');
 }

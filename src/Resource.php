@@ -68,9 +68,10 @@ final class Resource extends Model
         );
     }
 
-    public function delete(int $id): void
+    /** @return bool false — bunday yozuv yo'q */
+    public function delete(int $id): bool
     {
-        $this->run('DELETE FROM resources WHERE id = :id', [':id' => $id]);
+        return $this->run('DELETE FROM resources WHERE id = :id', [':id' => $id])->rowCount() > 0;
     }
 
     public function incrementDownloads(int $id): void

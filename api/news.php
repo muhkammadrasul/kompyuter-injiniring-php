@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // AJAX: yangiliklar ro'yxati (qidiruv, kategoriya, sahifalash). Faqat e'lon qilinganlar.
+define('API_REQUEST', true);
 require dirname(__DIR__) . '/inc/bootstrap.php';
 
 use App\News;

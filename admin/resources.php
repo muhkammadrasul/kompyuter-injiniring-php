@@ -22,10 +22,11 @@ if (is_post()) {
 
     if ($do === 'delete') {
         $item = $model->find((int)($_POST['id'] ?? 0));
-        if ($item) {
-            $model->delete((int)$item['id']);
+        if ($item && $model->delete((int)$item['id'])) {
             Uploader::remove($item['file_path']);
             flash('ok', 'Resurs o‘chirildi.');
+        } else {
+            flash('err', 'Resurs topilmadi.');
         }
         redirect('resources.php');
     }
@@ -127,7 +128,7 @@ if (in_array($action, ['new', 'edit'], true)) {
  </div>
  <label>Nomi *<input type="text" name="title" value="<?= e($form['title']) ?>" maxlength="160" required><?= ferr($errors, 'title') ?></label>
  <label>Tavsif (300 belgigacha)<textarea name="description" rows="2" maxlength="300"><?= e($form['description']) ?></textarea><?= ferr($errors, 'description') ?></label>
- <label>Tashqi havola (https://…)<input type="url" name="url" value="<?= e((string)$form['url']) ?>" maxlength="500"><?= ferr($errors, 'url') ?></label>
+ <label>Havola (https://… yoki ichki sahifa, masalan oquv.php)<input type="text" name="url" value="<?= e((string)$form['url']) ?>" maxlength="500"><?= ferr($errors, 'url') ?></label>
  <label>Yoki fayl yuklash (PDF, Word, PowerPoint, Excel, ZIP, TXT — 20 MB gacha)<input type="file" name="file"><?= ferr($errors, 'file') ?></label>
 <?php if (!empty($form['file_name'])): ?>
  <p class="muted">Joriy fayl: <b><?= e($form['file_name']) ?></b> <label class="chk"><input type="checkbox" name="remove_file" value="1"> faylni olib tashlash</label></p>

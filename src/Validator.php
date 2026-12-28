@@ -55,7 +55,11 @@ final class Validator
     public function phone(string $field, string $label): self
     {
         $v = $this->value($field);
-        if ($v !== '' && !preg_match('/^\+?[0-9\s\-()]{7,20}$/', $v)) {
+        // kamida 7, ko'pi bilan 15 ta raqam; qavslar juft, ichma-ich emas va ichida raqam bor
+        $ok = preg_match('/^\+?[0-9\s\-()]{7,20}$/', $v)
+            && preg_match('/^[^()]*(\([0-9]+\)[^()]*)*$/', $v)
+            && ($digits = strlen(preg_replace('/\D/', '', $v))) >= 7 && $digits <= 15;
+        if ($v !== '' && !$ok) {
             $this->fail($field, "$label noto‘g‘ri formatda (masalan: +998 90 123 45 67).");
         }
         return $this;
@@ -64,8 +68,11 @@ final class Validator
     public function url(string $field, string $label): self
     {
         $v = $this->value($field);
-        if ($v !== '' && (!filter_var($v, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $v))) {
-            $this->fail($field, "$label http:// yoki https:// bilan boshlanuvchi to‘g‘ri havola bo‘lsin.");
+        $external = filter_var($v, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $v);
+        // ichki sahifa: faqat shu papkadagi *.php (sxema, "//" va "../" o'tmaydi)
+        $internal = preg_match('/^[a-z0-9_-]+\.php(\?[a-z0-9_=&%.-]*)?(#[a-z0-9_-]*)?$/iD', $v);
+        if ($v !== '' && !$external && !$internal) {
+            $this->fail($field, "$label http(s):// bilan boshlanuvchi manzil yoki ichki sahifa (masalan: oquv.php) bo‘lsin.");
         }
         return $this;
     }

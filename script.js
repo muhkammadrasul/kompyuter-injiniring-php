@@ -109,8 +109,10 @@
           Array.from(shown.keys()).forEach(function (k) { if (!shown.get(k) || (k === "page" && shown.get(k) === "1")) shown.delete(k); });
           history.replaceState(null, "", shown.toString() ? "?" + shown.toString() : location.pathname);
         })
-        .catch(function () {
-          if (countEl) countEl.textContent = "Yuklashda xatolik. Sahifani yangilang.";
+        .catch(function (err) {
+          if (countEl) countEl.textContent = err instanceof TypeError
+            ? "Tarmoq xatosi. Internetni tekshiring."
+            : "Serverda xatolik. Keyinroq qayta urinib ko\u2018ring.";
         });
     };
 
@@ -134,7 +136,9 @@
     var rules = {
       full_name: function (v) { return v.length < 3 ? "Ism-familiya kamida 3 ta belgidan iborat bo\u2018lsin." : ""; },
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Elektron pochta noto\u2018g\u2018ri formatda."; },
-      phone: function (v) { return v === "" || /^\+?[0-9\s\-()]{7,20}$/.test(v) ? "" : "Telefon raqam noto\u2018g\u2018ri formatda (masalan: +998 90 123 45 67)."; },
+      phone: function (v) { var digits = v.replace(/\D/g, "").length;
+        var ok = /^\+?[0-9\s\-()]{7,20}$/.test(v) && /^[^()]*(\([0-9]+\)[^()]*)*$/.test(v) && digits >= 7 && digits <= 15;
+        return v === "" || ok ? "" : "Telefon raqam noto\u2018g\u2018ri formatda (masalan: +998 90 123 45 67)."; },
       subject: function (v) { return v.length < 3 ? "Mavzu kamida 3 ta belgidan iborat bo\u2018lsin." : ""; },
       message: function (v) { return v.length < 10 ? "Xabar kamida 10 ta belgidan iborat bo\u2018lsin." : ""; }
     };
@@ -185,7 +189,12 @@
       submit.textContent = "Yuborilmoqda\u2026";
 
       fetch("api/contact.php", { method: "POST", body: new FormData(cf), headers: { Accept: "application/json" } })
-        .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+        .then(function (r) {
+          // javob keldi, lekin JSON emas — bu server xatosi, tarmoq xatosi emas
+          return r.json().catch(function () {
+            return { ok: false, message: "Serverda xatolik yuz berdi. Keyinroq qayta urinib ko\u2018ring." };
+          }).then(function (j) { return { status: r.status, body: j }; });
+        })
         .then(function (res) {
           if (res.body.ok) {
             showStatus("ok", res.body.message);

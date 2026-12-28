@@ -63,9 +63,10 @@ final class Subject extends Model
         );
     }
 
-    public function delete(int $id): void
+    /** @return bool false — bunday yozuv yo'q */
+    public function delete(int $id): bool
     {
-        $this->run('DELETE FROM subjects WHERE id = :id', [':id' => $id]);
+        return $this->run('DELETE FROM subjects WHERE id = :id', [':id' => $id])->rowCount() > 0;
     }
 
     public function count(): int

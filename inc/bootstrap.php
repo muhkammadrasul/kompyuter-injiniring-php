@@ -33,6 +33,9 @@ session_start();
 
 set_exception_handler(static function (Throwable $e) use ($debug): void {
     error_log((string)$e);
+    if (defined('API_REQUEST')) {
+        json_response(['ok' => false, 'message' => 'Serverda xatolik yuz berdi. Keyinroq qayta urinib ko‘ring.', 'errors' => []], 500);
+    }
     if (!headers_sent()) {
         http_response_code(500);
     }

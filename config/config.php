@@ -17,6 +17,8 @@ $config = [
     ],
     'upload' => [
         'dir'         => dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads',
+        // resurs fayllari: veb-ildizdan tashqarida, faqat download.php orqali beriladi
+        'private_dir' => getenv('STORAGE_DIR') ?: dirname(($_SERVER['DOCUMENT_ROOT'] ?? '') ?: dirname(__DIR__)) . DIRECTORY_SEPARATOR . 'kompyuter_storage',
         'max_image'   => 5 * 1024 * 1024,   // 5 MB
         'max_file'    => 20 * 1024 * 1024,  // 20 MB
         'image_types' => ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'],

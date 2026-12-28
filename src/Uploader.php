@@ -40,7 +40,7 @@ final class Uploader
             throw new \RuntimeException('Rasm fayli yaroqsiz.');
         }
 
-        $dir = Config::get('upload.dir') . DIRECTORY_SEPARATOR . $subdir;
+        $dir = self::baseDir($subdir) . DIRECTORY_SEPARATOR . $subdir;
         if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
             throw new \RuntimeException('Yuklash papkasini yaratib bo‘lmadi.');
         }
@@ -53,14 +53,38 @@ final class Uploader
         return ['path' => $subdir . '/' . $stored, 'name' => mb_substr($clean, 0, 160), 'size' => (int)$file['size']];
     }
 
-    /** Yuklangan faylni o'chiradi (faqat uploads/ ichida). */
+    /** Rasmlar ochiq uploads/ da, resurs fayllari yopiq papkada turadi. */
+    private static function baseDir(string $subdir): string
+    {
+        return (string)Config::get($subdir === 'resources' ? 'upload.private_dir' : 'upload.dir');
+    }
+
+    /** Bazadagi nisbiy yo'ldan to'liq yo'l; noto'g'ri yo'l bo'lsa null. */
+    public static function path(?string $relative): ?string
+    {
+        if (!$relative || !preg_match('#^(news|resources)/[a-f0-9]{32}\.[a-z0-9]{2,4}$#D', $relative, $m)) {
+            return null;
+        }
+        $tail = DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+        $full = self::baseDir($m[1]) . $tail;
+        $old = Config::get('upload.dir') . $tail;
+        // Oldingi versiyada ochiq papkaga yuklangan resurs faylini yopiq papkaga ko'chiradi.
+        if ($full !== $old && !is_file($full) && is_file($old)) {
+            if (!is_dir(dirname($full))) {
+                @mkdir(dirname($full), 0755, true);
+            }
+            if (!@rename($old, $full)) {
+                return $old;
+            }
+        }
+        return $full;
+    }
+
+    /** Yuklangan faylni o'chiradi. */
     public static function remove(?string $relative): void
     {
-        if (!$relative || !preg_match('#^(news|resources)/[a-f0-9]{32}\.[a-z0-9]{2,4}$#', $relative)) {
-            return;
-        }
-        $full = Config::get('upload.dir') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        if (is_file($full)) {
+        $full = self::path($relative);
+        if ($full !== null && is_file($full)) {
             @unlink($full);
         }
     }
